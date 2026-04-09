@@ -1,3 +1,5 @@
+import { Gyroscope } from "expo-sensors";
+import { useEffect } from "react";
 import { ImageSourcePropType } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -5,6 +7,9 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
+
+// Low sensitivity so the sticker drifts slowly when the device is tipped
+const GYRO_SENSITIVITY = 1.5;
 
 type Props = {
   imageSize: number;
@@ -15,6 +20,16 @@ export default function EmojiSticker({ imageSize, stickerSource }: Props) {
   const scaleImage = useSharedValue(imageSize);
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
+
+  useEffect(() => {
+    Gyroscope.setUpdateInterval(16); // ~60 fps
+    const subscription = Gyroscope.addListener(({ x, y }) => {
+      // y-axis rotation (roll) → left/right; x-axis rotation (pitch) → up/down
+      translateX.value += y * GYRO_SENSITIVITY;
+      translateY.value += x * GYRO_SENSITIVITY;
+    });
+    return () => subscription.remove();
+  }, []);
 
   const doubleTap = Gesture.Tap()
     .numberOfTaps(2)
