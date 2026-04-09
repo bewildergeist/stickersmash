@@ -30,6 +30,10 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="employees"
+        options={{ href: null, headerShown: false }}
+      />
+      <Tabs.Screen
         name="about"
         options={{
           title: "About",
